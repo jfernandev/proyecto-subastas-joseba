@@ -1,13 +1,14 @@
 import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.HexFormat;
+import java.util.HashMap;
 
 public class Hilo extends Thread {
-
     private Socket socket;
 
     public Hilo(Socket socket) {
@@ -18,28 +19,45 @@ public class Hilo extends Thread {
     public void run() {
         try {
             DataInputStream dis = new DataInputStream(socket.getInputStream());
-            System.out.println("Datos de registro recibidos.");
+            DataOutputStream dos = new DataOutputStream(socket.getOutputStream());
 
             String nombre = dis.readUTF();
             String apellido = dis.readUTF();
             String edad = dis.readUTF();
             String email = dis.readUTF();
-            String usuario = dis.readUTF();
+            String nombreUsuario = dis.readUTF();
             String password = dis.readUTF();
 
-            boolean registroValido = validar(nombre, apellido, edad, email, usuario, password);
+            boolean registroValido = validar(nombre, apellido, edad, email, nombreUsuario, password);
 
             if (registroValido) {
                 System.out.println("Registro validado correctamente.");
-                byte[] salt = generarSalt();
-                String hash = calcularHash(password, salt);
-                System.out.println("Hash de contraseña generado correctamente.");
+
+                HashMap<String, Usuario> usuarios = Servidor.getUsuarios();
+
+                synchronized (usuarios) {
+                    if (usuarios.containsKey(nombreUsuario)) {
+                        System.out.println("El usuario " + nombreUsuario + " ya existe.");
+                        dos.writeUTF("DUPLICADO");
+                    } else {
+                        byte[] saltBytes = generarSalt();
+                        String salt = HexFormat.of().formatHex(saltBytes);
+                        String hash = calcularHash(password, saltBytes);
+                        System.out.println("Hash de contraseña generado correctamente.");
+
+                        Usuario usuario = new Usuario(nombre, apellido, edad, email, nombreUsuario, salt, hash);
+                        usuarios.put(nombreUsuario, usuario);
+
+                        System.out.println(nombreUsuario + "registrado correctamente.");
+                        dos.writeUTF("ACEPTADO");
+                    }
+                }
             } else {
                 System.out.println("Registro rechazado.");
+                dos.writeUTF("RECHAZADO");
             }
         } catch (Exception e) {
             System.out.println(e.getMessage());
-
         } finally {
             try {
                 socket.close();
