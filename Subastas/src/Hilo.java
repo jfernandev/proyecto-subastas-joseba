@@ -1,5 +1,6 @@
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
+import java.io.IOException;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -101,5 +102,20 @@ public class Hilo extends Thread {
         md.update(salt);
         byte[] hash = md.digest(password.getBytes(StandardCharsets.UTF_8));
         return HexFormat.of().formatHex(hash);
+    }
+
+    private void enviarCatalogo(DataOutputStream dos) throws IOException {
+        HashMap<Integer, Articulo> articulos = Servidor.getArticulos();
+
+        dos.writeInt(articulos.size());
+
+        for (Articulo articulo : articulos.values()) {
+            dos.writeInt(articulo.getId());
+            dos.writeUTF(articulo.getNombre());
+            dos.writeUTF(articulo.getDescripcion());
+            dos.writeDouble(articulo.getPrecioInicial());
+            dos.writeDouble(articulo.getPrecioActual());
+            dos.writeBoolean(articulo.isVendido());
+        }
     }
 }
