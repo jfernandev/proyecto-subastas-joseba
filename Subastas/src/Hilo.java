@@ -1,2 +1,4 @@
-public class Hilo {
+
+public class Hilo extends Thread{
+
 }
