@@ -1,7 +1,10 @@
-
 import java.io.DataInputStream;
-import java.io.IOException;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.util.HexFormat;
 
 public class Hilo extends Thread {
 
@@ -13,41 +16,40 @@ public class Hilo extends Thread {
 
     @Override
     public void run() {
-
         try {
-            // Creamos el flujo para recibir los datos.
             DataInputStream dis = new DataInputStream(socket.getInputStream());
-
             System.out.println("Datos de registro recibidos.");
 
-            // Recibimos los seis campos del cliente.
             String nombre = dis.readUTF();
             String apellido = dis.readUTF();
             String edad = dis.readUTF();
             String email = dis.readUTF();
             String usuario = dis.readUTF();
-            String contrasena = dis.readUTF();
+            String password = dis.readUTF();
 
-            boolean registroValido = validar(nombre, apellido, edad, email, usuario, contrasena);
+            boolean registroValido = validar(nombre, apellido, edad, email, usuario, password);
 
             if (registroValido) {
                 System.out.println("Registro validado correctamente.");
+                byte[] salt = generarSalt();
+                String hash = calcularHash(password, salt);
+                System.out.println("Hash de contraseña generado correctamente.");
             } else {
                 System.out.println("Registro rechazado.");
             }
-
         } catch (Exception e) {
             System.out.println(e.getMessage());
+
         } finally {
             try {
                 socket.close();
-            } catch (IOException e) {
+            } catch (Exception e) {
                 System.out.println(e.getMessage());
             }
         }
     }
 
-    public boolean validar(String nombre, String apellido, String edad, String email, String usuario, String contrasena) {
+    private boolean validar(String nombre, String apellido, String edad, String email, String usuario, String contrasena) {
         boolean nombreValido = Validaciones.validar(nombre, 1);
         boolean apellidoValido = Validaciones.validar(apellido, 2);
         boolean edadValida = Validaciones.validar(edad, 3);
@@ -67,5 +69,19 @@ public class Hilo extends Thread {
         }
 
         return nombreValido && apellidoValido && edadValida && emailValido && usuarioValido && contrasenaValida;
+    }
+
+    private byte[] generarSalt() {
+        byte[] salt = new byte[16];
+        SecureRandom sr = new SecureRandom();
+        sr.nextBytes(salt);
+        return salt;
+    }
+
+    private String calcularHash(String password, byte[] salt) throws NoSuchAlgorithmException {
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
+        md.update(salt);
+        byte[] hash = md.digest(password.getBytes(StandardCharsets.UTF_8));
+        return HexFormat.of().formatHex(hash);
     }
 }
