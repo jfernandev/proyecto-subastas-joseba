@@ -49,8 +49,9 @@ public class Hilo extends Thread {
                         Usuario usuario = new Usuario(nombre, apellido, edad, email, nombreUsuario, salt, hash);
                         usuarios.put(nombreUsuario, usuario);
 
-                        System.out.println(nombreUsuario + "registrado correctamente.");
+                        System.out.println(nombreUsuario + " registrado correctamente.");
                         dos.writeUTF("ACEPTADO");
+                        enviarCatalogo(dos);
                     }
                 }
             } else {

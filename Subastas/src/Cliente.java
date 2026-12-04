@@ -1,6 +1,7 @@
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.net.Socket;
+import java.util.HashMap;
 import java.util.Scanner;
 
 public class Cliente {
@@ -42,6 +43,35 @@ public class Cliente {
 
             if (respuesta.equals("ACEPTADO")) {
                 System.out.println("Registro completado correctamente.");
+
+                int cantidad = dis.readInt();
+                HashMap<Integer, Articulo> articulos = new HashMap<>();
+
+                for (int i = 0; i < cantidad; i++) {
+                    int id = dis.readInt();
+                    String nombreArticulo = dis.readUTF();
+                    String descripcion = dis.readUTF();
+                    double precioInicial = dis.readDouble();
+                    double precioActual = dis.readDouble();
+                    boolean vendido = dis.readBoolean();
+
+                    Articulo articulo = new Articulo(id, nombreArticulo, descripcion, precioInicial);
+                    articulo.setPrecioActual(precioActual);
+                    articulo.setVendido(vendido);
+
+                    articulos.put(id, articulo);
+                }
+
+                System.out.println("\nCATÁLOGO DE SUBASTAS");
+                for (Articulo articulo : articulos.values()) {
+                    System.out.println("\nID: " + articulo.getId());
+                    System.out.println("Nombre: " + articulo.getNombre());
+                    System.out.println("Descripción: " + articulo.getDescripcion());
+                    System.out.println("Precio inicial: " + articulo.getPrecioInicial() + " €");
+                    System.out.println("Precio actual: " + articulo.getPrecioActual() + " €");
+                    System.out.println("Vendido: " + articulo.isVendido());
+                }
+
             } else if (respuesta.equals("DUPLICADO")) {
                 System.out.println("El nombre de usuario ya está registrado.");
             } else if (respuesta.equals("RECHAZADO")) {
