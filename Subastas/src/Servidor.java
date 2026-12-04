@@ -11,8 +11,9 @@ public class Servidor {
         servidor = new ServerSocket(PUERTO);
         while (true) {
             socket = servidor.accept();
-            //Hilo hilo = new Hilo(socket);
-            //hilo.start();
+            System.out.println("Cliente conectado.");
+            Hilo hilo = new Hilo(socket);
+            hilo.start();
         }
     }
 }

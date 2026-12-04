@@ -13,7 +13,7 @@ public class Validaciones {
                 int edad = Integer.parseInt(campo);
                 return edad >= 18 && edad <= 120;
             }
-            case 4: { // Email
+            case 4: { // Email, texto, seguido por @, otro texto, . y otro texto
                 return campo.matches("^[a-zA-Z]+@[a-z]+\\.[a-z]+$");
             }
             case 5: { // Usuario: cualquier carácter, entre 1 y 30
