@@ -1,6 +1,9 @@
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.net.Socket;
+import java.security.KeyFactory;
+import java.security.PublicKey;
+import java.security.spec.X509EncodedKeySpec;
 import java.util.HashMap;
 import java.util.Scanner;
 
@@ -43,6 +46,16 @@ public class Cliente {
 
             if (respuesta.equals("ACEPTADO")) {
                 System.out.println("Registro completado correctamente.");
+
+                int longitud = dis.readInt();
+                byte[] clavePublicaBytes = new byte[longitud];
+                dis.readFully(clavePublicaBytes);
+
+                KeyFactory generador = KeyFactory.getInstance("RSA");
+                X509EncodedKeySpec especificacion = new X509EncodedKeySpec(clavePublicaBytes);
+                PublicKey clavePublicaServidor = generador.generatePublic(especificacion);
+
+                System.out.println("Clave pública del servidor recibida correctamente.");
 
                 boolean salir = false;
 
