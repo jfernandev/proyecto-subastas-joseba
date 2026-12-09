@@ -5,9 +5,8 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
+import java.security.*;
+import java.security.spec.X509EncodedKeySpec;
 import java.util.HexFormat;
 import java.util.HashMap;
 
@@ -81,6 +80,16 @@ public class Hilo extends Thread {
                 SecretKeySpec claveAES = new SecretKeySpec(claveAESBytes, "AES");
 
                 System.out.println("Clave AES recibida y descifrada correctamente.");
+
+                int longitudClavePublica = dis.readInt();
+                byte[] clavePublicaClienteBytes = new byte[longitudClavePublica];
+                dis.readFully(clavePublicaClienteBytes);
+
+                KeyFactory generadorRSA = KeyFactory.getInstance("RSA");
+                X509EncodedKeySpec especificacion = new X509EncodedKeySpec(clavePublicaClienteBytes);
+                PublicKey clavePublicaCliente = generadorRSA.generatePublic(especificacion);
+
+                System.out.println("Clave pública del cliente recibida correctamente.");
 
                 while (true) {
                     int opcion = dis.readInt();

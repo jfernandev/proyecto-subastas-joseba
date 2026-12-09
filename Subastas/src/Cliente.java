@@ -5,6 +5,8 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.net.Socket;
 import java.security.KeyFactory;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
 import java.security.PublicKey;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.HashMap;
@@ -74,6 +76,18 @@ public class Cliente {
                 dos.flush();
 
                 System.out.println("Clave AES enviada al servidor.");
+
+                KeyPairGenerator generadorRSA = KeyPairGenerator.getInstance("RSA");
+                generadorRSA.initialize(2048);
+                KeyPair parClavesCliente = generadorRSA.generateKeyPair();
+
+                byte[] clavePublicaCliente = parClavesCliente.getPublic().getEncoded();
+
+                dos.writeInt(clavePublicaCliente.length);
+                dos.write(clavePublicaCliente);
+                dos.flush();
+
+                System.out.println("Clave pública del cliente enviada al servidor.");
 
                 boolean salir = false;
 
