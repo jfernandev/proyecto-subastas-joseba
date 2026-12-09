@@ -1,6 +1,8 @@
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
 import java.util.HashMap;
 
 public class Servidor {
@@ -9,8 +11,10 @@ public class Servidor {
     private static Socket socket;
     private static HashMap<String, Usuario> usuarios = new HashMap<>();
     private static HashMap<Integer, Articulo> articulos = new HashMap<>();
+    private static KeyPair clavesRSA;
 
     public static void main(String[] args) throws IOException {
+        generarClaves();
         cargarDatos();
         servidor = new ServerSocket(PUERTO);
         System.out.println("Servidor iniciado.");
@@ -37,5 +41,17 @@ public class Servidor {
         articulos.put(3, new Articulo(3, "Tissot PRX", "Reloj elegante con esfera azul", 450));
         articulos.put(4, new Articulo(4, "Citizen Eco-Drive", "Reloj solar con diseño clásico", 180));
         articulos.put(5, new Articulo(5, "Orient Bambino", "Reloj automático de estilo clásico", 250));
+    }
+
+    public static void generarClaves() throws Exception {
+        KeyPairGenerator generador = KeyPairGenerator.getInstance("RSA");
+        generador.initialize(2048);
+        clavesRSA = generador.generateKeyPair();
+
+        System.out.println("Claves RSA generadas correctamente.");
+    }
+
+    public static KeyPair getClavesRSA() {
+        return clavesRSA;
     }
 }
