@@ -1,13 +1,11 @@
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
+import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.net.Socket;
-import java.security.KeyFactory;
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.PublicKey;
+import java.security.*;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.HashMap;
 import java.util.Scanner;
@@ -154,5 +152,28 @@ public class Cliente {
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }
+    }
+
+    private static byte[] cifrarPuja(int idArticulo, double importe, SecretKey claveAES) throws Exception {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        DataOutputStream dos = new DataOutputStream(baos);
+
+        dos.writeInt(idArticulo);
+        dos.writeDouble(importe);
+
+        byte[] datosPuja = baos.toByteArray();
+
+        Cipher cifrador = Cipher.getInstance("AES");
+        cifrador.init(Cipher.ENCRYPT_MODE, claveAES);
+
+        return cifrador.doFinal(datosPuja);
+    }
+
+    private static byte[] firmarPuja(byte[] datosPuja, PrivateKey clavePrivada) throws Exception {
+        Signature firma = Signature.getInstance("SHA256withRSA");
+        firma.initSign(clavePrivada);
+        firma.update(datosPuja);
+
+        return firma.sign();
     }
 }
