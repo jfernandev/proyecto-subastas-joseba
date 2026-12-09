@@ -3,6 +3,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
+import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
 
 public class Servidor {
@@ -13,7 +14,7 @@ public class Servidor {
     private static HashMap<Integer, Articulo> articulos = new HashMap<>();
     private static KeyPair clavesRSA;
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws NoSuchAlgorithmException, IOException {
         generarClaves();
         cargarDatos();
         servidor = new ServerSocket(PUERTO);
@@ -43,7 +44,7 @@ public class Servidor {
         articulos.put(5, new Articulo(5, "Orient Bambino", "Reloj automático de estilo clásico", 250));
     }
 
-    public static void generarClaves() throws Exception {
+    public static void generarClaves() throws NoSuchAlgorithmException {
         KeyPairGenerator generador = KeyPairGenerator.getInstance("RSA");
         generador.initialize(2048);
         clavesRSA = generador.generateKeyPair();

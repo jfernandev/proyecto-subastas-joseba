@@ -52,6 +52,12 @@ public class Hilo extends Thread {
 
                         System.out.println(nombreUsuario + " registrado correctamente.");
                         dos.writeUTF("ACEPTADO");
+
+                        byte[] clavePublica = Servidor.getClavesRSA().getPublic().getEncoded();
+
+                        dos.writeInt(clavePublica.length);
+                        dos.write(clavePublica);
+
                         registroAceptado = true;
                     }
                 }
