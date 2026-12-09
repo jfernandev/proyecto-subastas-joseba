@@ -2,24 +2,24 @@ public class Validaciones {
     public static boolean validar(String campo, int tipo) {
         if (campo.isEmpty()) return false;
         switch (tipo) {
-            case 1: { //Nombre, puede ser compuesto
+            case 1: {
                 return campo.matches("^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+( [A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?$");
             }
-            case 2: { //Apellido, puede ser tipo Fernández de ...
+            case 2: {
                 return campo.matches("^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+( de [A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?$");
             }
-            case 3: { //Edad: entre 18 y 120 años
+            case 3: {
                 if (!campo.matches("^[0-9]{1,3}$")) return false;
                 int edad = Integer.parseInt(campo);
                 return edad >= 18 && edad <= 120;
             }
-            case 4: { //Email, texto, seguido por @, otro texto, . y otro texto
+            case 4: {
                 return campo.matches("^[a-zA-Z]+@[a-z]+\\.[a-z]+$");
             }
-            case 5: { //Usuario: cualquier carácter, entre 1 y 30
+            case 5: {
                 return campo.matches("^.{1,30}$");
             }
-            case 6: { //Contraseña
+            case 6: {
                 //Al menos una minúscula.
                 //Al menos una mayúscula.
                 //Al menos un número.

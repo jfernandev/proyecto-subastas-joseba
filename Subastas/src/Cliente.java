@@ -44,32 +44,58 @@ public class Cliente {
             if (respuesta.equals("ACEPTADO")) {
                 System.out.println("Registro completado correctamente.");
 
-                int cantidad = dis.readInt();
-                HashMap<Integer, Articulo> articulos = new HashMap<>();
+                boolean salir = false;
 
-                for (int i = 0; i < cantidad; i++) {
-                    int id = dis.readInt();
-                    String nombreArticulo = dis.readUTF();
-                    String descripcion = dis.readUTF();
-                    double precioInicial = dis.readDouble();
-                    double precioActual = dis.readDouble();
-                    boolean vendido = dis.readBoolean();
+                while (!salir) {
+                    System.out.println("\n===== MENÚ PRINCIPAL =====");
+                    System.out.println("1. Consultar catálogo de subastas");
+                    System.out.println("2. Salir");
+                    System.out.print("Selecciona una opción: ");
 
-                    Articulo articulo = new Articulo(id, nombreArticulo, descripcion, precioInicial);
-                    articulo.setPrecioActual(precioActual);
-                    articulo.setVendido(vendido);
+                    String opcion = sc.nextLine();
 
-                    articulos.put(id, articulo);
-                }
+                    if (opcion.equals("1")) {
+                        dos.writeInt(1);
 
-                System.out.println("\nCATÁLOGO DE SUBASTAS");
-                for (Articulo articulo : articulos.values()) {
-                    System.out.println("\nID: " + articulo.getId());
-                    System.out.println("Nombre: " + articulo.getNombre());
-                    System.out.println("Descripción: " + articulo.getDescripcion());
-                    System.out.println("Precio inicial: " + articulo.getPrecioInicial() + " €");
-                    System.out.println("Precio actual: " + articulo.getPrecioActual() + " €");
-                    System.out.println("Vendido: " + articulo.isVendido());
+                        int cantidad = dis.readInt();
+                        HashMap<Integer, Articulo> articulos = new HashMap<>();
+
+                        for (int i = 0; i < cantidad; i++) {
+                            int id = dis.readInt();
+                            String nombreArticulo = dis.readUTF();
+                            String descripcion = dis.readUTF();
+                            double precioInicial = dis.readDouble();
+                            double precioActual = dis.readDouble();
+                            boolean vendido = dis.readBoolean();
+
+                            Articulo articulo = new Articulo(id, nombreArticulo, descripcion, precioInicial);
+                            articulo.setPrecioActual(precioActual);
+                            articulo.setVendido(vendido);
+
+                            articulos.put(id, articulo);
+                        }
+
+                        System.out.println("\n===== CATÁLOGO DE SUBASTAS =====");
+
+                        for (Articulo articulo : articulos.values()) {
+                            System.out.println("\nID: " + articulo.getId());
+                            System.out.println("Nombre: " + articulo.getNombre());
+                            System.out.println("Descripción: " + articulo.getDescripcion());
+                            System.out.println("Precio inicial: " + articulo.getPrecioInicial() + " €");
+                            System.out.println("Precio actual: " + articulo.getPrecioActual() + " €");
+                            System.out.println("Vendido: " + articulo.isVendido());
+                        }
+
+                    } else if (opcion.equals("2")) {
+                        dos.writeInt(2);
+                        salir = true;
+                        System.out.println("Cerrando sesión. ¡Hasta pronto!");
+
+                    } else {
+                        dos.writeInt(0);
+                        String mensaje = dis.readUTF();
+                        System.out.println(mensaje);
+                    }
                 }
 
             } else if (respuesta.equals("DUPLICADO")) {

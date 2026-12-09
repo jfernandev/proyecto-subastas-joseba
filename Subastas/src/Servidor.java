@@ -12,7 +12,7 @@ public class Servidor {
 
     public static void main(String[] args) throws IOException {
         cargarDatos();
-       servidor = new ServerSocket(PUERTO);
+        servidor = new ServerSocket(PUERTO);
         System.out.println("Servidor iniciado.");
 
         while (true) {

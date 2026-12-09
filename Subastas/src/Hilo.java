@@ -30,6 +30,7 @@ public class Hilo extends Thread {
             String password = dis.readUTF();
 
             boolean registroValido = validar(nombre, apellido, edad, email, nombreUsuario, password);
+            boolean registroAceptado = false;
 
             if (registroValido) {
                 System.out.println("Registro validado correctamente.");
@@ -51,13 +52,30 @@ public class Hilo extends Thread {
 
                         System.out.println(nombreUsuario + " registrado correctamente.");
                         dos.writeUTF("ACEPTADO");
-                        enviarCatalogo(dos);
+                        registroAceptado = true;
                     }
                 }
+
             } else {
                 System.out.println("Registro rechazado.");
                 dos.writeUTF("RECHAZADO");
             }
+
+            if (registroAceptado) {
+                while (true) {
+                    int opcion = dis.readInt();
+
+                    if (opcion == 1) {
+                        enviarCatalogo(dos);
+                    } else if (opcion == 2) {
+                        System.out.println(nombreUsuario + " ha cerrado la sesión.");
+                        break;
+                    } else {
+                        dos.writeUTF("OPCION_INVALIDA");
+                    }
+                }
+            }
+
         } catch (Exception e) {
             System.out.println(e.getMessage());
         } finally {
@@ -66,6 +84,21 @@ public class Hilo extends Thread {
             } catch (Exception e) {
                 System.out.println(e.getMessage());
             }
+        }
+    }
+
+    private void enviarCatalogo(DataOutputStream dos) throws IOException {
+        HashMap<Integer, Articulo> articulos = Servidor.getArticulos();
+
+        dos.writeInt(articulos.size());
+
+        for (Articulo articulo : articulos.values()) {
+            dos.writeInt(articulo.getId());
+            dos.writeUTF(articulo.getNombre());
+            dos.writeUTF(articulo.getDescripcion());
+            dos.writeDouble(articulo.getPrecioInicial());
+            dos.writeDouble(articulo.getPrecioActual());
+            dos.writeBoolean(articulo.isVendido());
         }
     }
 
@@ -103,20 +136,5 @@ public class Hilo extends Thread {
         md.update(salt);
         byte[] hash = md.digest(password.getBytes(StandardCharsets.UTF_8));
         return HexFormat.of().formatHex(hash);
-    }
-
-    private void enviarCatalogo(DataOutputStream dos) throws IOException {
-        HashMap<Integer, Articulo> articulos = Servidor.getArticulos();
-
-        dos.writeInt(articulos.size());
-
-        for (Articulo articulo : articulos.values()) {
-            dos.writeInt(articulo.getId());
-            dos.writeUTF(articulo.getNombre());
-            dos.writeUTF(articulo.getDescripcion());
-            dos.writeDouble(articulo.getPrecioInicial());
-            dos.writeDouble(articulo.getPrecioActual());
-            dos.writeBoolean(articulo.isVendido());
-        }
     }
 }
