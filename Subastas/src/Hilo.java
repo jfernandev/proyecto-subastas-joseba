@@ -1,3 +1,5 @@
+import javax.crypto.Cipher;
+import javax.crypto.spec.SecretKeySpec;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -68,6 +70,18 @@ public class Hilo extends Thread {
             }
 
             if (registroAceptado) {
+                int longitud = dis.readInt();
+                byte[] claveAESEncriptada = new byte[longitud];
+                dis.readFully(claveAESEncriptada);
+
+                Cipher descifrador = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+                descifrador.init(Cipher.DECRYPT_MODE, Servidor.getClavesRSA().getPrivate());
+
+                byte[] claveAESBytes = descifrador.doFinal(claveAESEncriptada);
+                SecretKeySpec claveAES = new SecretKeySpec(claveAESBytes, "AES");
+
+                System.out.println("Clave AES recibida y descifrada correctamente.");
+
                 while (true) {
                     int opcion = dis.readInt();
 

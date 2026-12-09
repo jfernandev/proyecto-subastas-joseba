@@ -1,3 +1,6 @@
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.net.Socket;
@@ -56,6 +59,21 @@ public class Cliente {
                 PublicKey clavePublicaServidor = generador.generatePublic(especificacion);
 
                 System.out.println("Clave pública del servidor recibida correctamente.");
+
+                KeyGenerator generadorAES = KeyGenerator.getInstance("AES");
+                generadorAES.init(128);
+                SecretKey claveAES = generadorAES.generateKey();
+
+                Cipher cifrador = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+                cifrador.init(Cipher.ENCRYPT_MODE, clavePublicaServidor);
+
+                byte[] claveAESEncriptada = cifrador.doFinal(claveAES.getEncoded());
+
+                dos.writeInt(claveAESEncriptada.length);
+                dos.write(claveAESEncriptada);
+                dos.flush();
+
+                System.out.println("Clave AES enviada al servidor.");
 
                 boolean salir = false;
 
