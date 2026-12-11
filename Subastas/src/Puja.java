@@ -1,4 +1,3 @@
-
 public class Puja {
     private String usuario;
     private int idArticulo;

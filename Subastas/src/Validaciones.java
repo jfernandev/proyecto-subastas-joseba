@@ -1,6 +1,9 @@
 public class Validaciones {
-    public static boolean validar(String campo, int tipo) {
-        if (campo.isEmpty()) return false;
+    public static boolean validarDatoRegistro(String campo, int tipo) {
+        if (campo.isEmpty()) {
+            return false;
+        }
+
         switch (tipo) {
             case 1: {
                 return campo.matches("^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+( [A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?$");
@@ -9,7 +12,10 @@ public class Validaciones {
                 return campo.matches("^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+( de [A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?$");
             }
             case 3: {
-                if (!campo.matches("^[0-9]{1,3}$")) return false;
+                if (!campo.matches("^[0-9]{1,3}$")) {
+                    return false;
+                }
+
                 int edad = Integer.parseInt(campo);
                 return edad >= 18 && edad <= 120;
             }
@@ -20,15 +26,14 @@ public class Validaciones {
                 return campo.matches("^.{1,30}$");
             }
             case 6: {
-                //Al menos una minúscula.
-                //Al menos una mayúscula.
-                //Al menos un número.
-                //Al menos un carácter especial.
-                //Entre 8 y 15 caracteres.
                 return campo.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[$@!%*?&])[A-Za-z\\d$@!%*?&]{8,15}$");
             }
             default:
                 return false;
         }
+    }
+
+    public static boolean validarOpcionMenu(String opcion) {
+        return opcion.matches("[123]");
     }
 }

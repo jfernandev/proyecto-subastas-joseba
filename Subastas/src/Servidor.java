@@ -13,8 +13,10 @@ public class Servidor {
     private static HashMap<String, Usuario> usuarios = new HashMap<>();
     private static HashMap<Integer, Articulo> articulos = new HashMap<>();
     private static KeyPair clavesRSA;
+    private static int numCodigoPuja = 0;
 
     public static void main(String[] args) throws NoSuchAlgorithmException, IOException {
+        GeneradorLogs.iniciar();
         generarClaves();
         cargarDatos();
         servidor = new ServerSocket(PUERTO);
@@ -28,12 +30,12 @@ public class Servidor {
         }
     }
 
-    public static HashMap<String, Usuario> getUsuarios() {
-        return usuarios;
-    }
+    public static void generarClaves() throws NoSuchAlgorithmException {
+        KeyPairGenerator generador = KeyPairGenerator.getInstance("RSA");
+        generador.initialize(2048);
+        clavesRSA = generador.generateKeyPair();
 
-    public static HashMap<Integer, Articulo> getArticulos() {
-        return articulos;
+        System.out.println("Claves RSA generadas correctamente.");
     }
 
     public static void cargarDatos() {
@@ -44,12 +46,50 @@ public class Servidor {
         articulos.put(5, new Articulo(5, "Orient Bambino", "Reloj automático de estilo clásico", 250));
     }
 
-    public static void generarClaves() throws NoSuchAlgorithmException {
-        KeyPairGenerator generador = KeyPairGenerator.getInstance("RSA");
-        generador.initialize(2048);
-        clavesRSA = generador.generateKeyPair();
+    public static synchronized String registrarPuja(
+            Puja puja,
+            boolean firmaValida) {
+        String codigo = generarCodigoPuja();
+        String estado;
+        synchronized (articulos) {
+            // Se consulta y actualiza el artículo bajo el mismo bloqueo para evitar pujas simultáneas inconsistentes.
+            Articulo articulo = articulos.get(puja.getIdArticulo());
 
-        System.out.println("Claves RSA generadas correctamente.");
+            if (!firmaValida) {
+                estado = "RECHAZADA";
+            } else if (articulo == null) {
+                estado = "RECHAZADA";
+            } else if (puja.getImporte() > articulo.getPrecioActual()) {
+                articulo.setPrecioActual(puja.getImporte());
+                articulo.setMejorPostor(puja.getUsuario());
+                estado = "ACEPTADA";
+            } else {
+                estado = "SUPERADA";
+            }
+        }
+
+        String log = codigo
+                + " | Usuario: " + puja.getUsuario()
+                + " | Articulo: " + puja.getIdArticulo()
+                + " | Importe: " + puja.getImporte()
+                + " | Estado: " + estado
+                + " | Firma: " + (firmaValida ? "VALIDA" : "INVALIDA");
+        GeneradorLogs.registrar(log);
+
+        return codigo + " " + estado;
+    }
+
+    public static String generarCodigoPuja() {
+        numCodigoPuja++;
+        return "PUJA-" + numCodigoPuja;
+    }
+
+    public static HashMap<String, Usuario> getUsuarios() {
+        return usuarios;
+    }
+
+    public static HashMap<Integer, Articulo> getArticulos() {
+        return articulos;
     }
 
     public static KeyPair getClavesRSA() {
